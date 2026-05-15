@@ -67,6 +67,8 @@ fn lyric_client() -> Result<&'static reqwest::Client> {
     let client =
         reqwest::Client::builder() /* 创建局部变量，保存请求、解析或评分过程中的中间数据。 */
             .timeout(Duration::from_secs(10)) /* 保持原来的 10 秒请求超时，不缩短等待时间。 */
+            // TODO: lrclib.net 2026-05-15 证书过期, 等对方续期后移除这行 /* 临时绕过过期证书. */
+            .danger_accept_invalid_certs(true) /* 临时跳过证书验证, 等 lrclib 续期 Let's Encrypt 后删掉. */
             .build() /* 继续链式调用，配置 HTTP 请求或迭代器转换。 */
             .context("failed to build lyric client")?; /* 继续链式调用，配置 HTTP 请求或迭代器转换。 */
     let _ = LYRIC_CLIENT.set(client); /* 尝试写入全局缓存；并发初始化时失败也没关系。 */
